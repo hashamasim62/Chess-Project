@@ -1,0 +1,29 @@
+# C++ build artifacts
+backend/build/
+*.exe
+*.obj
+*.o
+*.pdb
+*.ilk
+*.out
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.sln.docstates
+x64/
+x86/
+Debug/
+Release/
+
+# Node / React frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
