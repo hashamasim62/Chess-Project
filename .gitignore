@@ -23,6 +23,16 @@ frontend/dist/
 frontend/.vite/
 *.local
 
+# Android build artifacts
+android/.gradle/
+android/build/
+android/app/build/
+android/app/.cxx/
+android/app/src/main/assets/www/
+android/local.properties
+*.apk
+*.aab
+
 # Logs & OS files
 *.log
 .DS_Store

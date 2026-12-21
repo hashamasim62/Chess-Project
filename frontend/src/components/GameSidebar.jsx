@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { isNativeAndroid } from '../api/chessApi.js';
 import { ChessPieceSvg, getMaterialScore } from '../utils/pieces.jsx';
 
 function formatCapturedRow(pieces, classicColors) {
@@ -76,7 +77,7 @@ export default function GameSidebar({
           title={connected ? 'Connected to C++ backend' : 'Click to retry C++ backend connection'}
         >
           <span className="conn-dot" />
-          {connected ? 'C++ Online' : 'Offline'}
+          {connected ? (isNativeAndroid() ? 'C++ NDK' : 'C++ Online') : 'Offline'}
         </button>
       </div>
 

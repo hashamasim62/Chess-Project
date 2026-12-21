@@ -16,6 +16,15 @@ Watch the live React + C++ gameplay recording (Scholar's Mate, legal move hints,
 | :---: | :---: |
 | ![Checkmate on Wood theme](demo/gameplay-checkmate.png) | ![Classic OOP Green/Red theme](demo/gameplay-classic.png) |
 
+## Android APK (Offline Gameplay)
+
+Download and install the standalone Android APK built with **Android NDK + JNI** (runs the exact same C++ OOP engine natively on your phone, completely offline):
+
+**[Download `OOP-Chess.apk` (Latest Release)](https://github.com/hashamasim62/Chess-Project/releases/latest/download/OOP-Chess.apk)**
+
+- Source: [`android/`](android/) (pure Java + `WebViewAssetLoader` + `libchess_engine.so` via CMake)
+- Auto-built on every push via [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml)
+
 ## Project Structure
 
 ```text
