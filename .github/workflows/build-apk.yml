@@ -48,9 +48,11 @@ jobs:
 
       - name: Install Android SDK components (API 34, NDK 26, CMake)
         run: |
-          SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264" "cmake;3.22.1"
+          echo "sdk.dir=$SDK_DIR" > android/local.properties
 
       - name: Set up Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
@@ -59,7 +61,15 @@ jobs:
 
       - name: Build Android APK (compiles C++ OOP engine via NDK)
         working-directory: android
-        run: gradle assembleDebug --stacktrace --no-daemon
+        run: |
+          set -o pipefail
+          if ! gradle assembleDebug --no-daemon > build.log 2>&1; then
+            tail -n 60 build.log
+            ERR_MSG=$(grep -E "FAILURE:|error:|What went wrong:|Could not|Execution failed" build.log | head -n 15 | tr '\n' ' | ' | sed 's/%/%25/g; s/\r//g')
+            echo "::error title=Gradle Build Failed::$ERR_MSG"
+            exit 1
+          fi
+          tail -n 20 build.log
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk OOP-Chess.apk
