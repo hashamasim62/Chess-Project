@@ -6,6 +6,16 @@ The C++ engine supports both:
 - **Classic console mode** (original terminal experience with colored board and legal-move path highlights)
 - **HTTP API server mode** (`--server`) that powers the interactive React chessboard in the browser
 
+## Gameplay Demo
+
+Watch the live React + C++ gameplay recording (Scholar's Mate, legal move hints, move history, and theme switching):
+
+**[▶️ Download / Play `demo/gameplay.webm`](demo/gameplay.webm)**
+
+| Wood Theme (Checkmate) | Classic OOP Green/Red Theme |
+| :---: | :---: |
+| ![Checkmate on Wood theme](demo/gameplay-checkmate.png) | ![Classic OOP Green/Red theme](demo/gameplay-classic.png) |
+
 ## Project Structure
 
 ```text
