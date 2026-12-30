@@ -8,6 +8,8 @@ The C++ engine supports both:
 
 ## Gameplay Demo
 
+**[Play the live game](https://hashamasim62.github.io/Chess-Project/)**
+
 Watch the live React + C++ gameplay recording (Scholar's Mate, legal move hints, move history, and theme switching):
 
 **[▶️ Download / Play `demo/gameplay.webm`](demo/gameplay.webm)**
