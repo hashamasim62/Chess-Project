@@ -1,17 +1,20 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import ChessBoard from './components/ChessBoard.jsx';
-import GameSidebar from './components/GameSidebar.jsx';
-import PromotionModal from './components/PromotionModal.jsx';
+import { useCallback, useEffect, useState } from 'react';
+import ChessBoard from './components/ChessBoard';
+import GameSidebar from './components/GameSidebar';
+import PromotionModal from './components/PromotionModal';
 import {
+  ApiError,
   fetchGameState,
   fetchLegalMoves,
   resetGame,
   submitMove,
-} from './api/chessApi.js';
-import { isWhitePiece } from './utils/pieces.jsx';
-import { playSound } from './utils/sound.js';
+} from './api/chessApi';
+import { isWhitePiece } from './utils/pieces';
+import { playSound } from './utils/sound';
 
-const EMPTY_STATE = {
+import type { Board, Color, GameState, Theme } from './types';
+
+const EMPTY_STATE: GameState = {
   turn: 'white',
   inCheck: false,
   checkedKingSquare: '',
@@ -28,14 +31,14 @@ const EMPTY_STATE = {
   history: [],
 };
 
-function getPieceAt(board, square) {
+function getPieceAt(board: Board, square: string) {
   if (!square || square.length !== 2) return null;
   const col = square.charCodeAt(0) - 97;
   const row = Number(square[1]) - 1;
   return board?.[row]?.[col] || null;
 }
 
-function isPromotionMove(board, from, to) {
+function isPromotionMove(board: Board, from: string, to: string) {
   const piece = getPieceAt(board, from);
   if (!piece) return false;
   const toRank = Number(to[1]);
@@ -46,11 +49,11 @@ export default function App() {
   const [gameState, setGameState] = useState(EMPTY_STATE);
   const [connected, setConnected] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [selectedSquare, setSelectedSquare] = useState(null);
-  const [legalMoves, setLegalMoves] = useState([]);
-  const [pendingPromotion, setPendingPromotion] = useState(null);
+  const [selectedSquare, setSelectedSquare] = useState<string | null>(null);
+  const [legalMoves, setLegalMoves] = useState<string[]>([]);
+  const [pendingPromotion, setPendingPromotion] = useState<{ from: string; to: string; color: Color } | null>(null);
   const [flipped, setFlipped] = useState(false);
-  const [theme, setTheme] = useState('wood');
+  const [theme, setTheme] = useState<Theme>('wood');
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [player1Input, setPlayer1Input] = useState('Player 1');
   const [player2Input, setPlayer2Input] = useState('Player 2');
@@ -66,7 +69,9 @@ export default function App() {
     } catch {
       setConnected(false);
       setErrorMsg(
-        'Cannot reach the C++ backend on port 8080. Start it with: backend\\build\\chess_backend.exe --server'
+        import.meta.env.VITE_ENGINE === 'wasm'
+          ? 'Could not load the chess engine. Refresh the page to try again.'
+          : 'Cannot reach the C++ backend on port 8080. Start it with: backend\\build\\chess_backend.exe --server'
       );
     }
   }, []);
@@ -76,7 +81,7 @@ export default function App() {
   }, [loadState]);
 
   const executeMove = useCallback(
-    async (from, to, promotion = '') => {
+    async (from: string, to: string, promotion = '') => {
       try {
         const result = await submitMove(from, to, promotion);
         setGameState(result.state);
@@ -98,22 +103,23 @@ export default function App() {
           playSound('move', soundEnabled);
         }
       } catch (err) {
-        if (err.data?.needsPromotion) {
+        const data = err instanceof ApiError ? err.data : undefined;
+        if (data?.needsPromotion) {
           setPendingPromotion({ from, to, color: gameState.turn });
           return;
         }
-        if (err.data?.state) {
-          setGameState(err.data.state);
+        if (data?.state) {
+          setGameState(data.state);
         }
         playSound('illegal', soundEnabled);
-        setErrorMsg(err.message || 'Illegal move.');
+        setErrorMsg(err instanceof Error ? err.message : 'Illegal move.');
       }
     },
     [gameState.turn, soundEnabled]
   );
 
   const tryMove = useCallback(
-    (from, to) => {
+    (from: string, to: string) => {
       if (isPromotionMove(gameState.board, from, to)) {
         setPendingPromotion({ from, to, color: gameState.turn });
         return;
@@ -124,7 +130,7 @@ export default function App() {
   );
 
   const selectSquare = useCallback(
-    async (square) => {
+    async (square: string) => {
       setSelectedSquare(square);
       setErrorMsg('');
       try {
@@ -141,7 +147,7 @@ export default function App() {
   );
 
   const handleSquareClick = useCallback(
-    (square, piece) => {
+    (square: string, piece: string | null) => {
       if (!connected || gameState.gameOver) return;
 
       const belongsToCurrent =
@@ -171,7 +177,7 @@ export default function App() {
   );
 
   const handlePieceDrop = useCallback(
-    (from, to) => {
+    (from: string, to: string) => {
       if (!connected || gameState.gameOver) return;
       tryMove(from, to);
     },

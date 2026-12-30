@@ -1,6 +1,6 @@
 import React from 'react';
 
-export const PIECE_VALUES = {
+export const PIECE_VALUES: Record<string, number> = {
   p: 1,
   n: 3,
   b: 3,
@@ -9,7 +9,7 @@ export const PIECE_VALUES = {
   k: 0,
 };
 
-export const PIECE_NAMES = {
+export const PIECE_NAMES: Record<string, string> = {
   p: 'Pawn',
   n: 'Knight',
   b: 'Bishop',
@@ -18,17 +18,23 @@ export const PIECE_NAMES = {
   k: 'King',
 };
 
-export function isWhitePiece(symbol) {
-  return symbol && symbol === symbol.toUpperCase();
+export function isWhitePiece(symbol: string): boolean {
+  return symbol === symbol.toUpperCase();
 }
 
-export function getMaterialScore(capturedByWhite = [], capturedByBlack = []) {
-  const whiteSum = capturedByWhite.reduce((acc, s) => acc + (PIECE_VALUES[s.toLowerCase()] || 0), 0);
-  const blackSum = capturedByBlack.reduce((acc, s) => acc + (PIECE_VALUES[s.toLowerCase()] || 0), 0);
+export function getMaterialScore(capturedByWhite: string[] = [], capturedByBlack: string[] = []) {
+  const whiteSum = capturedByWhite.reduce((acc: number, s: string) => acc + (PIECE_VALUES[s.toLowerCase()] || 0), 0);
+  const blackSum = capturedByBlack.reduce((acc: number, s: string) => acc + (PIECE_VALUES[s.toLowerCase()] || 0), 0);
   return whiteSum - blackSum;
 }
 
-export function ChessPieceSvg({ symbol, classicColors = false, size = '82%' }) {
+interface ChessPieceSvgProps {
+  symbol: string;
+  classicColors?: boolean;
+  size?: string;
+}
+
+export function ChessPieceSvg({ symbol, classicColors = false, size = '82%' }: ChessPieceSvgProps) {
   if (!symbol) return null;
   const isWhite = isWhitePiece(symbol);
   const type = symbol.toLowerCase();

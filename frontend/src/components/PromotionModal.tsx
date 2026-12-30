@@ -1,9 +1,16 @@
-import React from 'react';
+import type { Color } from '../types';
 import { ChessPieceSvg, PIECE_NAMES } from '../utils/pieces.jsx';
 
 const PROMOTION_OPTIONS = ['Q', 'R', 'B', 'N'];
 
-export default function PromotionModal({ color, classicColors, onSelect, onCancel }) {
+interface PromotionModalProps {
+  color: Color;
+  classicColors: boolean;
+  onSelect: (choice: string) => void;
+  onCancel: () => void;
+}
+
+export default function PromotionModal({ color, classicColors, onSelect, onCancel }: PromotionModalProps) {
   const isWhite = color === 'white';
 
   return (

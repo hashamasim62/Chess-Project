@@ -1,10 +1,26 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import type { Board, Color, Theme } from '../types';
 import { ChessPieceSvg, isWhitePiece } from '../utils/pieces.jsx';
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 
-function toSquare(row, col) {
+function toSquare(row: number, col: number) {
   return `${FILES[col]}${row + 1}`;
+}
+
+interface ChessBoardProps {
+  board: Board;
+  turn: Color;
+  selectedSquare: string | null;
+  legalMoves: string[];
+  lastFrom: string;
+  lastTo: string;
+  checkedKingSquare: string;
+  gameOver: boolean;
+  flipped: boolean;
+  theme: Theme;
+  onSquareClick: (square: string, piece: string | null) => void;
+  onPieceDrop: (from: string, to: string) => void;
 }
 
 export default function ChessBoard({
@@ -20,8 +36,8 @@ export default function ChessBoard({
   theme,
   onSquareClick,
   onPieceDrop,
-}) {
-  const [dragOverSquare, setDragOverSquare] = useState(null);
+}: ChessBoardProps) {
+  const [dragOverSquare, setDragOverSquare] = useState<string | null>(null);
   const classicColors = theme === 'classic';
   const legalSet = new Set(legalMoves);
 

@@ -120,3 +120,11 @@ Open http://localhost:5173 in your browser. Vite proxies `/api/*` requests direc
 | `GET` | `/api/moves?from=e2` | Legal destination squares for a piece |
 | `POST` | `/api/move` | Execute move `{ "from": "e2", "to": "e4", "promotion": "Q" }` |
 | `POST` | `/api/reset` | Reset match `{ "player1": "Alice", "player2": "Bob" }` |
+
+## Web Version (GitHub Pages)
+
+The frontend is written in TypeScript. On every push to `main`, `.github/workflows/deploy-pages.yml` compiles the C++ engine to WebAssembly and deploys the app to https://hashamasim62.github.io/Chess-Project/
+
+One-time setup: **Settings → Pages → Source → GitHub Actions**.
+
+To run the WebAssembly build locally (requires Emscripten): `bash backend/wasm/build.sh`, then `cd frontend && npm run build:pages && npm run preview -- --mode pages`.

@@ -37,3 +37,6 @@ android/local.properties
 *.log
 .DS_Store
 Thumbs.db
+
+# Generated WebAssembly engine
+frontend/public/engine/

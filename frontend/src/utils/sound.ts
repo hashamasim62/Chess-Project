@@ -1,4 +1,4 @@
-let audioCtx = null;
+let audioCtx: AudioContext | null = null;
 
 function getContext() {
   if (typeof window === 'undefined') return null;
@@ -14,7 +14,7 @@ function getContext() {
   return audioCtx;
 }
 
-function playTone(freq, duration, type = 'triangle', volume = 0.12, delay = 0) {
+function playTone(freq: number, duration: number, type: OscillatorType = 'triangle', volume = 0.12, delay = 0) {
   const ctx = getContext();
   if (!ctx) return;
 
@@ -36,7 +36,9 @@ function playTone(freq, duration, type = 'triangle', volume = 0.12, delay = 0) {
   osc.stop(start + duration);
 }
 
-export function playSound(kind, enabled = true) {
+export type SoundKind = 'move' | 'capture' | 'castle' | 'check' | 'checkmate' | 'illegal';
+
+export function playSound(kind: SoundKind, enabled = true) {
   if (!enabled) return;
 
   switch (kind) {

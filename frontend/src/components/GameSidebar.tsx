@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
-import { isNativeAndroid } from '../api/chessApi.js';
+import { useEffect, useRef } from 'react';
+import type { GameState, Theme } from '../types';
+import { engineLabel } from '../api/chessApi.js';
 import { ChessPieceSvg, getMaterialScore } from '../utils/pieces.jsx';
 
-function formatCapturedRow(pieces, classicColors) {
-  const order = { q: 0, r: 1, b: 2, n: 3, p: 4 };
+function formatCapturedRow(pieces: string[], classicColors: boolean) {
+  const order: Record<string, number> = { q: 0, r: 1, b: 2, n: 3, p: 4 };
   const sorted = [...pieces].sort(
     (a, b) => (order[a.toLowerCase()] ?? 9) - (order[b.toLowerCase()] ?? 9)
   );
@@ -12,6 +13,22 @@ function formatCapturedRow(pieces, classicColors) {
       <ChessPieceSvg symbol={sym} classicColors={classicColors} size="20px" />
     </span>
   ));
+}
+
+interface GameSidebarProps {
+  state: GameState;
+  theme: Theme;
+  soundEnabled: boolean;
+  connected: boolean;
+  onNewGame: () => void;
+  onFlipBoard: () => void;
+  onThemeChange: (theme: Theme) => void;
+  onToggleSound: () => void;
+  onRetryConnection: () => void;
+  player1Input: string;
+  player2Input: string;
+  onPlayer1Change: (name: string) => void;
+  onPlayer2Change: (name: string) => void;
 }
 
 export default function GameSidebar({
@@ -28,8 +45,8 @@ export default function GameSidebar({
   player2Input,
   onPlayer1Change,
   onPlayer2Change,
-}) {
-  const historyEndRef = useRef(null);
+}: GameSidebarProps) {
+  const historyEndRef = useRef<HTMLDivElement>(null);
   const classicColors = theme === 'classic';
   const materialDiff = getMaterialScore(state.capturedByWhite, state.capturedByBlack);
 
@@ -77,7 +94,7 @@ export default function GameSidebar({
           title={connected ? 'Connected to C++ backend' : 'Click to retry C++ backend connection'}
         >
           <span className="conn-dot" />
-          {connected ? (isNativeAndroid() ? 'C++ NDK' : 'C++ Online') : 'Offline'}
+          {connected ? engineLabel() : 'Offline'}
         </button>
       </div>
 
@@ -167,7 +184,7 @@ export default function GameSidebar({
         <select
           className="theme-select"
           value={theme}
-          onChange={(e) => onThemeChange(e.target.value)}
+          onChange={(e) => onThemeChange(e.target.value as Theme)}
           aria-label="Board theme"
         >
           <option value="wood">Wood Board</option>
